@@ -105,6 +105,18 @@ Muestra qué partes del sistema podrían verse afectadas por un cambio, además 
 
 Usa como `--since-ref` la rama base remota actualizada (`git fetch` antes). Con solo `--since-ref` mide hasta el directorio de trabajo, incluidos los cambios sin commit y los archivos sin seguimiento; para medir solo la rama, agrega `--until-ref HEAD`. Con `--pr` necesita `gh` instalado y autenticado.
 
+### Documentación (`stale` requiere Git)
+```bash
+km docs refs [PATH] --format json
+km docs stale [PATH] --format json
+km docs links [PATH] --format json
+km docs context [PATH] --format json
+```
+- `refs`: referencias locales en documentos Markdown que no llevan a ningún lado, como enlaces e imágenes a archivos o títulos que no existen. Una ruta escrita entre comillas invertidas cuenta como rota solo si existió alguna vez en el historial. No revisa URL externas.
+- `stale`: documentos que quedaron atrás del código que describen, porque los archivos que cubren o nombran cambiaron después. Solo cuenta lo que tiene commit.
+- `links`: los enlaces entre documentos como red: enlaces rotos, notas a las que ninguna otra enlaza (sin contar puntos de entrada como `README`) y notas más enlazadas.
+- `context`: estima, a partir de los archivos que detecta, el contexto que leen los agentes (`AGENTS.md`, `CLAUDE.md`, reglas y skills), con sus tokens aproximados, cuántas líneas piden algo, líneas repetidas entre archivos y referencias rotas. No llama a ningún modelo ni lee los archivos ignorados por Git, como suele ser `.claude/`.
+
 ## Flujo de análisis
 
 1. Empieza con `km score` para obtener la calificación global de salud.
@@ -115,6 +127,7 @@ Usa como `--since-ref` la rama base remota actualizada (`git fetch` antes). Con 
 6. Opcionalmente, ejecuta `km knowledge` y `km tc` para analizar riesgos del equipo y la arquitectura.
 7. Usa `km score diff --git-ref HEAD~N` para seguir las variaciones de puntuación en el tiempo.
 8. Si analizas una rama o un PR, ejecuta también `km impact` contra la base remota (`--until-ref HEAD` o `--pr`). Informa qué archivos llaman a lo cambiado sin que km detecte pruebas que los alcancen, qué archivos usan algo que el cambio borra, qué archivos suelen cambiar junto con los del diff y faltan en él, y qué documentos podrían estar desactualizados.
+9. Si el repositorio tiene documentación o archivos de contexto para agentes, ejecuta `km docs refs` y, si hay Git, `km docs stale`. Informa las referencias rotas y los documentos posiblemente desactualizados. Usa `km docs context` cuando se pregunte cuánto contexto cargan los agentes.
 
 ## Formato de entrega
 
