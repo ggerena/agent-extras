@@ -66,6 +66,9 @@ procedimiento de revisión de versiones del proyecto, si existe.
    - errores funcionales y regresiones;
    - incompatibilidades de API, propiedades de componentes o contratos de datos;
    - riesgos de seguridad, permisos, secretos o pérdida de datos;
+   - en proyectos multiempresa, consultas, rutas o escrituras nuevas o modificadas en backend que no
+     quedan acotadas a la empresa del usuario autenticado (el filtro debe salir de la sesión, no de un
+     valor enviado por el cliente), salvo rutas globales justificadas;
    - incumplimientos de las instrucciones del proyecto;
    - comentarios o intención histórica que el cambio contradiga;
    - cambios difíciles de revertir después de publicarse, como migraciones, borrado o
