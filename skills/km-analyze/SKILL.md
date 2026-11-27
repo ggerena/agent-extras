@@ -92,6 +92,19 @@ km tc [PATH] --format json --top 20
 ```
 Archivos que cambian juntos en los commits: posibles dependencias ocultas.
 
+### Radio de impacto de un cambio (requiere Git)
+```bash
+km impact [PATH] --since-ref origin/main --until-ref HEAD --format json
+km impact [PATH] --pr 123 --format json
+```
+Muestra qué partes del sistema podrían verse afectadas por un cambio, además de los archivos que edita. Entre otras cosas, informa:
+- **Proyectos y archivos alcanzados:** proyectos del repositorio que dependen de los cambiados y archivos que usan lo que cambió. Señala los que llaman a lo cambiado y a los que ninguna prueba llega según su análisis, que solo cubre algunos lenguajes. También lista lo que el cambio borra y otros archivos todavía usan.
+- **Dispersión:** cuán repartido está el cambio.
+- **Archivos que suelen cambiar junto con los del diff y faltan en él:** lo calcula con el historial.
+- **Documentos posiblemente desactualizados:** documentos que describen o nombran lo cambiado, o que suelen cambiar con ello, y no se actualizaron.
+
+Usa como `--since-ref` la rama base remota actualizada (`git fetch` antes). Con solo `--since-ref` mide hasta el directorio de trabajo, incluidos los cambios sin commit y los archivos sin seguimiento; para medir solo la rama, agrega `--until-ref HEAD`. Con `--pr` necesita `gh` instalado y autenticado.
+
 ## Flujo de análisis
 
 1. Empieza con `km score` para obtener la calificación global de salud.
@@ -101,6 +114,7 @@ Archivos que cambian juntos en los commits: posibles dependencias ocultas.
 5. Revisa `km dups` para detectar oportunidades de reducir duplicación.
 6. Opcionalmente, ejecuta `km knowledge` y `km tc` para analizar riesgos del equipo y la arquitectura.
 7. Usa `km score diff --git-ref HEAD~N` para seguir las variaciones de puntuación en el tiempo.
+8. Si analizas una rama o un PR, ejecuta también `km impact` contra la base remota (`--until-ref HEAD` o `--pr`). Informa qué archivos llaman a lo cambiado sin que km detecte pruebas que los alcancen, qué archivos usan algo que el cambio borra, qué archivos suelen cambiar junto con los del diff y faltan en él, y qué documentos podrían estar desactualizados.
 
 ## Formato de entrega
 
